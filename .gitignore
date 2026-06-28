@@ -1,0 +1,30 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.cache/
+
+# Runtime example outputs (committed figures live in docs/assets/)
+examples/outputs/
+!docs/assets/
+
+# OS / editor cruft
+.DS_Store
+.idea/
+.vscode/

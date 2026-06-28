@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Question answering over a knowledge graph with entity/relation linking and shortest-path explanations"
+abstract: >-
+  A clean-room Python toolkit for natural-language question answering over a
+  knowledge graph: entity linking (exact, alias, token-overlap, and embedding),
+  relation linking from cue phrases, graph traversal, and a from-scratch
+  breadth-first shortest path that returns the provenance trail justifying each
+  answer. Ships a small bundled public-domain graph and an offline embedding
+  fallback so it runs with zero downloads.
+type: software
+authors:
+  - family-names: Alnuaimi
+    given-names: Khaled
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/khshalnuaimi/knowledge-graph-qa"
+keywords:
+  - knowledge graph
+  - question answering
+  - entity linking
+  - relation linking
+  - graph traversal
+  - shortest path
+  - sentence embeddings
+  - natural language processing
+references:
+  - type: conference-paper
+    title: "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks"
+    authors:
+      - family-names: Reimers
+        given-names: Nils
+      - family-names: Gurevych
+        given-names: Iryna
+    collection-title: "Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)"
+    year: 2019
+    start: 3982
+    end: 3992
+    doi: "10.18653/v1/D19-1410"
