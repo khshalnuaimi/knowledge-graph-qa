@@ -11,10 +11,10 @@ Two linkers do this:
   refuses to invent an embedding-only match for an out-of-vocabulary span.
 - :class:`RelationLinker` maps question phrasing to a relation by **cue phrases,
   which are required**: a relation is a candidate only if one of its cue phrases
-  appears in the question. Embeddings only break ties *among the cue-matched
-  relations* -- they never introduce an un-cued relation. So a question about a
-  property the graph has no relation for (population, GDP, birth date, ...)
-  matches no cue and links to nothing, rather than the nearest relation.
+  appears in the question. Embeddings are not used, and a tie between relations
+  is refused. A question that matches no cue ("What is the population of
+  France?") links to nothing, rather than the nearest relation. One matching cue
+  is enough, even when the rest of the question is about something else.
 
 Both linkers return ranked ``(symbol, score, method)`` candidates so the caller
 can inspect *why* a match was chosen and threshold on confidence. Both work with
@@ -351,11 +351,11 @@ class RelationLinker:
     candidate only if one of its cue phrases matches the question, a weak
     containment default is suppressed when a stronger predicate also matched, and
     an ambiguous question (more than one distinct predicate still matching) links
-    to nothing. So a question about an unsupported property (population, GDP,
-    birth date, ...) or with an ambiguous head predicate returns no relation, and
-    the pipeline answers "I don't know" rather than fabricating. Embeddings are
-    deliberately *not* used here -- a fuzzy nearest-relation guess is exactly the
-    failure mode this class exists to prevent.
+    to nothing. So a question with no cue ("What is the population of France?")
+    or with an ambiguous head predicate returns no relation, and the pipeline
+    answers "I don't know". Embeddings are deliberately *not* used here -- a fuzzy
+    nearest-relation guess is exactly the failure mode this class exists to
+    prevent.
 
     Parameters
     ----------
@@ -401,8 +401,8 @@ class RelationLinker:
         list[Candidate]
             The cue-matched relations -- **but the linker is deny-by-default**:
 
-            - No cue phrase matches -> ``[]`` (a property the graph has no
-              relation for: population, GDP, birth date, colour, ...).
+            - No cue phrase matches -> ``[]`` (e.g. "What is the population of
+              France?").
             - Exactly one relation matches -> that relation.
             - A *weak containment* relation (``city_in_country``) matches
               alongside a stronger predicate relation -> the weak one is
@@ -412,8 +412,7 @@ class RelationLinker:
               suppression -> the question is **ambiguous**, so ``[]`` is
               returned and the caller answers "I don't know" rather than guess.
 
-            Refusing is always safe; the only failure mode is fabricating, so
-            an ambiguous head predicate never silently resolves to one relation.
+            An ambiguous head predicate never silently resolves to one relation.
         """
         norm = _normalize(question)
 

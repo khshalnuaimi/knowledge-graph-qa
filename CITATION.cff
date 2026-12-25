@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Question answering over a knowledge graph with entity/relation linking and shortest-path explanations"
 abstract: >-
-  A clean-room Python toolkit for natural-language question answering over a
+  A Python toolkit for natural-language question answering over a
   knowledge graph: entity linking (exact, alias, token-overlap, and embedding),
   relation linking from cue phrases, graph traversal, and a from-scratch
   breadth-first shortest path that returns the provenance trail justifying each

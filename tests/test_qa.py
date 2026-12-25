@@ -10,7 +10,7 @@ from kg_qa.qa import _TYPE_GATE_EXEMPT_KINDS, _asked_head_type
 
 
 def test_head_type_normalization_singular_and_plural():
-    # Singular and plural head nouns normalize to one head type (BLOCKER 1).
+    # Singular and plural head nouns normalize to one head type.
     assert _asked_head_type("Which country is X?") == "country"
     assert _asked_head_type("Which countries are X?") == "country"
     assert _asked_head_type("Which city is X?") == "city"
@@ -100,7 +100,7 @@ def test_scientist_field_natural_phrasing():
 
 
 def test_newton_nationality_is_england_not_uk():
-    # Newton (1643-1727) predates the 1707 union; the graph says England.
+    # Newton was born before the 1707 union; the graph says England.
     ans = _answer("What is the nationality of Newton?")
     assert ans.entities == ["Isaac Newton"]
     assert ans.relation == "nationality"
@@ -288,7 +288,7 @@ def test_person_is_not_chained_through_nationality_for_location_or_currency():
 
 
 def test_origin_gate_rejects_bare_prepositions():
-    # BLOCKER: a bare "famous in" / "worked in" / "is famous" must NOT satisfy
+    # A bare "famous in" / "worked in" / "is famous" must NOT satisfy
     # the origin gate -- a person can be famous-in / work-in many places, which
     # is not their nationality. These must all return IDK, never Euro/Europe.
     for q in [
@@ -309,7 +309,7 @@ def test_origin_gate_rejects_bare_prepositions():
 
 
 def test_stronger_predicate_not_answered_by_containment():
-    # BLOCKER: "which country BORDERS / is a MEMBER of / is HEADQUARTERED in /
+    # "which country BORDERS / is a MEMBER of / is HEADQUARTERED in /
     # is KNOWN FOR <city>" must NOT be answered by the containment fact. The
     # chosen predicate has no fact for a city, so the answer is IDK.
     for q in [
@@ -338,7 +338,7 @@ def test_eu_seat_rendered_honestly():
 
 
 def test_answer_head_type_mismatch_returns_idk():
-    # BLOCKER (root): a question that pins an answer-head type the matched
+    # A question that pins an answer-head type the matched
     # relation cannot produce must return IDK -- never the type-wrong fact.
     type_wrong = [
         "Which city is the currency of Japan?",  # currency is not a city
@@ -377,7 +377,7 @@ def test_legitimate_head_matched_forms_answer():
 
 
 def test_plural_head_nouns_are_gated_identically():
-    # BLOCKER 1: plural head nouns must gate exactly like singular ones.
+    # Plural head nouns must gate exactly like singular ones.
     for q in [
         "Which cities are the currency of Japan?",
         "Which countries is France a member of?",
@@ -395,7 +395,7 @@ def test_plural_head_nouns_are_gated_identically():
 
 
 def test_who_with_relation_predicate_does_not_dump_describe():
-    # BLOCKER 2: "who is X <predicate>" must route through the typed factoid
+    # "who is X <predicate>" must route through the typed factoid
     # path, never a describe-dump. "who" is compatible with person/organization.
     a1 = _answer("Who is France a member of?")
     assert a1.question_type == "factoid"
@@ -414,7 +414,7 @@ def test_who_with_relation_predicate_does_not_dump_describe():
 
 
 def test_eu_country_head_chain_renders_de_facto_seat():
-    # BLOCKER 3: the country-head HQ chain must preserve the honest de-facto seat
+    # The country-head HQ chain must preserve the honest de-facto seat
     # wording for the EU, not claim Brussels is THE headquarters.
     ans = _answer("Which country is the European Union headquartered in?")
     assert "Belgium" in ans.answer
@@ -423,7 +423,7 @@ def test_eu_country_head_chain_renders_de_facto_seat():
 
 
 def test_multi_subject_factoid_answers_all_or_idk():
-    # BLOCKER 4: a conjunction of subjects must answer EVERY one, or IDK -- never
+    # A conjunction of subjects must answer EVERY one, or IDK -- never
     # silently drop a conjunct.
     a1 = _answer("What is the currency of France and Japan?")
     assert "Euro" in a1.answer and "Japanese yen" in a1.answer
@@ -454,7 +454,7 @@ def test_multi_relation_question_is_ambiguous_idk():
 
 
 def test_embedded_origin_does_not_answer_person_fact():
-    # BLOCKER 2: "the <relation> of the country <person> is from" must answer
+    # "the <relation> of the country <person> is from" must answer
     # about the DERIVED COUNTRY (via a whitelisted chain) or IDK -- never a
     # direct person fact.
     # field-of-country is not modeled -> IDK (must not answer Einstein's field).
@@ -479,7 +479,7 @@ def test_embedded_origin_does_not_answer_person_fact():
 
 
 def test_country_headed_hq_question_answers_country_not_city():
-    # BLOCKER: "which/what COUNTRY is <org> headquartered in?" must resolve to
+    # "which/what COUNTRY is <org> headquartered in?" must resolve to
     # the country (via the city's city_in_country edge), never the raw HQ city.
     a1 = _answer("What country is UNESCO headquartered in?")
     assert a1.question_type == "multi_hop"
@@ -517,7 +517,7 @@ def test_country_headed_hq_with_no_city_country_edge_is_idk():
 
 
 def test_inverted_origin_phrasing_links_nationality():
-    # SHOULD-FIX: "what/which country is <person> from" must answer nationality,
+    # "what/which country is <person> from" must answer nationality,
     # not over-refuse via the city_in_country containment cue.
     a1 = _answer("What country is Einstein from?")
     assert a1.relation == "nationality"
@@ -585,11 +585,11 @@ def test_confidence_always_in_unit_interval():
         assert 0.0 <= ans.confidence <= 1.0
 
 
-# --- round 8: side-doors that routed AROUND the type gate --------------------
+# --- the type gate applies in every question frame ---------------------------
 
 
 def test_conjunction_is_frame_independent():
-    # BLOCKER 1: multi-subject conjunctions must be detected in ANY frame, not
+    # Multi-subject conjunctions must be detected in ANY frame, not
     # just "of A and B" -- and a partial/unresolved conjunct -> IDK.
     # possessive "'s"
     a1 = _answer("What is France and Japan's currency?")
@@ -616,7 +616,7 @@ def test_conjunction_is_frame_independent():
 
 
 def test_ambiguous_prefix_entity_returns_idk():
-    # BLOCKER 2: an ambiguous partial that ties across distinct entities (no
+    # An ambiguous partial that ties across distinct entities (no
     # unique winner) must return IDK, not pick an arbitrary first.
     for q in [
         "What is United's capital?",  # United -> Kingdom/Nations/States
@@ -633,7 +633,7 @@ def test_ambiguous_prefix_entity_returns_idk():
 
 
 def test_describe_with_relation_or_conjunction_funnels_to_gate():
-    # BLOCKER 3: "describe/tell me about" carrying a relation cue or conjunction
+    # "describe/tell me about" carrying a relation cue or conjunction
     # must funnel through the factoid gate, not dump a neighborhood description.
     a1 = _answer("Describe the currency of Japan")
     assert a1.question_type == "factoid"
@@ -651,7 +651,7 @@ def test_describe_with_relation_or_conjunction_funnels_to_gate():
 
 
 def test_embedded_where_is_not_the_answer_head():
-    # SHOULD-FIX A: an embedded "where" must not be parsed as the answer head;
+    # An embedded "where" must not be parsed as the answer head;
     # "currency of where Einstein is from" resolves via the origin chain.
     ans = _answer("What is the currency of where Einstein is from?")
     assert "Euro" in ans.answer
@@ -662,7 +662,7 @@ def test_embedded_where_is_not_the_answer_head():
 
 
 def test_locative_and_member_cue_variants_answer():
-    # SHOULD-FIX B: "Where is X located?" and "members of" must answer well-formed
+    # "Where is X located?" and "members of" must answer well-formed
     # questions (type-gated, no fabrication).
     assert _answer("Where is Geneva located?").answer == (
         "Geneva is located in Switzerland."
@@ -675,7 +675,7 @@ def test_locative_and_member_cue_variants_answer():
     assert "Japan is a member of" in m.answer
 
 
-# --- round 9: pre-dispatch conjunction gate covers EVERY renderer -----------
+# --- pre-dispatch conjunction gate covers EVERY renderer --------------------
 
 
 def _idk(ans) -> bool:
@@ -683,7 +683,7 @@ def _idk(ans) -> bool:
 
 
 def test_bare_locative_conjunction_all_or_idk():
-    # BLOCKER 1: "Where are A and B located?" must answer BOTH or IDK -- never
+    # "Where are A and B located?" must answer BOTH or IDK -- never
     # France-only, and an unresolved conjunct -> IDK.
     a1 = _answer("Where are France and Japan located?")
     assert "Europe" in a1.answer and "Asia" in a1.answer
@@ -693,7 +693,7 @@ def test_bare_locative_conjunction_all_or_idk():
 
 
 def test_relation_path_conjoined_endpoint_is_idk():
-    # BLOCKER 2: a relationship-path query with a conjoined endpoint must IDK,
+    # A relationship-path query with a conjoined endpoint must IDK,
     # never answer one side. The normal two-endpoint "X and Y" still works.
     assert _idk(_answer("How are France and Atlantis related to Europe?"))
     assert _idk(_answer("How is Marie Curie and Poland related to Europe?"))
@@ -707,7 +707,7 @@ def test_relation_path_conjoined_endpoint_is_idk():
 
 
 def test_describe_multi_relation_funnels_to_idk_not_dump():
-    # BLOCKER 3: "describe the capital and currency of France" carries relation
+    # "describe the capital and currency of France" carries relation
     # cues -> funnels to factoid -> multi-relation ambiguity -> IDK (no dump).
     a = _answer("Describe the capital and currency of France")
     assert a.question_type != "describe"
@@ -749,11 +749,11 @@ def test_entry_point_x_conjunction_matrix():
         assert _idk(_answer(q)), q
 
 
-# --- round 10: case-insensitive conjunction + honest locative metadata -------
+# --- case-insensitive conjunction + honest locative metadata -----------------
 
 
 def test_conjunction_detection_is_case_insensitive():
-    # BLOCKER 1: a lowercase / mixed-case conjunct must NOT slip the gate into a
+    # A lowercase / mixed-case conjunct must NOT slip the gate into a
     # silent partial answer -- detection is case-insensitive, all-or-IDK.
     # lowercase + titlecase
     a1 = _answer("What currency do france and Japan use?")
@@ -773,7 +773,7 @@ def test_conjunction_detection_is_case_insensitive():
 
 
 def test_multi_word_entities_are_not_split_as_conjunctions():
-    # BLOCKER 1 guard: a multi-word single entity must NOT be split on its
+    # A multi-word single entity must NOT be split on its
     # internal words -- only "and"/","/"&" between SEPARATE entities is a
     # conjunction. These stay single-subject answers (no "; " join).
     for q, expected in [
@@ -793,7 +793,7 @@ def test_multi_word_entities_are_not_split_as_conjunctions():
 
 
 def test_locative_multi_subject_relation_metadata_is_honest():
-    # BLOCKER 2: Answer.relation must match the actual per-subject edges, not a
+    # Answer.relation must match the actual per-subject edges, not a
     # hardcoded label. Two countries -> country_in_continent; two cities ->
     # city_in_country; mixed -> None.
     a_countries = _answer("Where are France and Japan located?")
@@ -810,11 +810,11 @@ def test_locative_multi_subject_relation_metadata_is_honest():
     }
 
 
-# --- round 11: embedded-origin gate is an entry-point invariant -------------
+# --- embedded-origin gate is an entry-point invariant -----------------------
 
 
 def test_embedded_origin_country_conjuncts_are_idk():
-    # BLOCKER: country-named conjuncts inside an embedded-origin frame must NOT
+    # Country-named conjuncts inside an embedded-origin frame must NOT
     # strip the "the country X is from" wrapper and leak a direct country fact.
     for q in [
         "What is the currency of the country France and Germany are from?",
@@ -870,11 +870,11 @@ def test_embedded_origin_person_conjunct_chain_answers_all():
     )
 
 
-# --- round 12: universal type-gate choke-point (no path can bypass it) -------
+# --- universal type-gate choke-point (no path can bypass it) -----------------
 
 
 def test_embedded_origin_obeys_head_type_gate():
-    # BLOCKER: a mismatched typed head on an embedded-origin frame must IDK --
+    # A mismatched typed head on an embedded-origin frame must IDK --
     # the entry-point embedded-origin path must NOT bypass the head/locative gate.
     for q in [
         "Which city is the currency of the country Einstein is from?",  # city!=currency
@@ -917,11 +917,11 @@ def test_universal_choke_point_reads_delivered_type_not_nominal_relation():
     assert "connects to Europe" in p.answer
 
 
-# --- round 13: copula head-parser + exhaustive phrasing audit ---------------
+# --- copula head-parser + exhaustive phrasing audit -------------------------
 
 
 def test_copula_head_phrasings_are_type_gated():
-    # BLOCKER: "what/which is|are the <head> of X" must extract the real head so
+    # "what/which is|are the <head> of X" must extract the real head so
     # the universal gate fires. Type-wrong -> IDK; legit country-head -> France.
     type_wrong = [
         "What is the country of the capital of France?",  # country head, city ans
@@ -974,7 +974,7 @@ def test_head_parser_phrasing_audit():
 
 
 def test_type_gate_exemption_is_by_answer_kind_not_relation_none():
-    # SHOULD-FIX 1: the exemption is keyed on answer KIND (describe / relation-
+    # The exemption is keyed on answer KIND (describe / relation-
     # path), so a fact-bearing answer with relation=None is still gated. A mixed-
     # relation locative multi-subject ("where are Geneva and France located?")
     # has relation=None but is a factoid -> NOT exempt; it correctly answers
@@ -987,11 +987,11 @@ def test_type_gate_exemption_is_by_answer_kind_not_relation_none():
     assert _TYPE_GATE_EXEMPT_KINDS == frozenset({"describe", "relation"})
 
 
-# --- round 14: modifier-adjective heads are NP-scanned, not first-token ------
+# --- modifier-adjective heads are NP-scanned, not first-token ----------------
 
 
 def test_modified_typed_head_is_gated():
-    # BLOCKER 1: an adjective modifier must not hide the head noun. The NP scan
+    # An adjective modifier must not hide the head noun. The NP scan
     # finds the head anywhere in the noun phrase, so the gate fires.
     # Type-wrong modified heads -> IDK.
     for q in [

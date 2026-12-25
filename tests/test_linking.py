@@ -89,7 +89,7 @@ def test_embedding_only_reranks_lexical_candidates():
     assert all(c.symbol == "Marie Curie" for c in ranked)
 
 
-# --- adversarial: unlinkable spans must NOT link (blockers 1 & 2) -----------
+# --- adversarial: unlinkable spans must NOT link ----------------------------
 
 
 def test_no_lexical_signal_returns_empty():
@@ -220,7 +220,7 @@ def test_relation_no_cues_returns_none():
     assert linker.best("anything") is None
 
 
-# --- deny-by-default: ambiguity / precedence (blocker 2 root cause) ----------
+# --- deny-by-default: ambiguity / precedence ---------------------------------
 
 _ALL_RELATIONS = [
     "capital",
@@ -295,7 +295,7 @@ def test_origin_beats_city_containment_for_inverted_phrasing():
     assert cand2.symbol == "city_in_country"
 
 
-# --- entity linker: deny-by-default on ambiguous ties (round-8 BLOCKER 2) ----
+# --- entity linker: deny-by-default on ambiguous ties ------------------------
 
 
 def test_entity_linker_denies_ambiguous_prefix_ties():

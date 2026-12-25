@@ -14,7 +14,9 @@ This is the end-to-end pipeline that ties the other modules together:
    (the triples used), and a confidence derived from the linking scores.
 
 When entity or relation linking fails, the pipeline returns a low-confidence
-``"I don't know ..."`` answer with an empty path -- it never fabricates a fact.
+``"I don't know ..."`` answer with an empty path. Every other answer is built from
+triples in the graph, but linking can bind a longer name to a shorter entity or
+ignore part of the question, so check the linked entities and relation.
 """
 
 from __future__ import annotations
@@ -430,7 +432,11 @@ def answer_question(
         confidence is the product of the entity-link score and (for factoid /
         multi-hop questions) the relation-link score, scaled to ``[0, 1]``; a
         ``"describe"`` answer uses the entity-link score alone, and an
-        unanswerable question returns confidence ``0``.
+        unanswerable question returns confidence ``0``. For two-hop answers the
+        confidence is further multiplied by 0.8 (the country-of-origin chain
+        leaves the entity score out), how-related answers use the lower of the
+        two entity scores, and questions about several entities at once leave
+        the entity scores out.
     """
     embedder = embedder if embedder is not None else get_embedder()
     entity_linker = EntityLinker(sorted(kg.entities), embedder, aliases=aliases)
@@ -737,11 +743,11 @@ def _best_entity(
 # A CASE-INSENSITIVE run of connector-joined candidate entity MENTIONS, e.g.
 # "France and Japan", "france, Germany and italy", "Paris & Geneva". Each
 # mention is 1-3 words (letters/digits/dots), of ANY capitalization, so a
-# lowercase conjunct ("france") can never slip the gate (the bug that caused
-# silent partial answers). Connectors are "and" / "," / "&". The captured run is
-# then split and EACH mention is validated by the (casefolding) entity linker --
+# lowercase conjunct ("france") can never slip the gate and give a silent
+# partial answer. Connectors are "and" / "," / "&". The captured run is then
+# split and EACH mention is validated by the (casefolding) entity linker --
 # resolution, not capitalization, is the real gate, so over-capture only yields
-# IDK (never a partial), and under-capture (the old uppercase bug) is gone.
+# IDK (never a partial).
 _MENTION = r"[A-Za-z][\w.]*(?:\s+[A-Za-z][\w.]*){0,2}"
 _CONNECTOR = r"(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*)"
 _CONJOINED_RUNS_RE = re.compile(
@@ -994,12 +1000,12 @@ _HEAD_NOUN_TO_TYPE: dict[str, str] = {
 
 # Head-noun parser. Captures the NOUN-PHRASE span that follows which/what (after
 # an optional copula + article), up to the relation/preposition/clause boundary,
-# then scans EVERY token in that span for a gated head noun. This closes the
-# "modifier" hole: the old parser captured only the first token, so an adjective
-# ("which EUROPEAN country ...") hid the head noun -> None -> the type gate was
-# silently skipped. Scanning the whole NP means "which European country",
-# "which major organization", "which capital city", "what is the large continent
-# of" all resolve to their head (country / organization / city / continent).
+# then scans EVERY token in that span for a gated head noun, because an adjective
+# can precede it ("which EUROPEAN country ..."). A noun that is not in the table
+# gives None, and the type gate is skipped. Scanning the whole NP means "which
+# European country", "which major organization", "which capital city", "what is
+# the large continent of" all resolve to their head (country / organization /
+# city / continent).
 _WHICH_WHAT_NP_RE = re.compile(
     r"\b(?:which|what)\s+(?:(?:is|are|was|were|do|does)\s+)?(?:the\s+|a\s+|an\s+)?"
     r"((?:[a-z]+\s+){0,4}[a-z]+)\b",
@@ -1164,11 +1170,11 @@ def _delivered_target_type(answer: Answer) -> str | None:
 def _finalize_answer(answer: Answer, question: str) -> Answer:
     """UNIVERSAL type-gate choke-point applied to every produced answer.
 
-    Validates the question's asked head type (and any locative predicate)
-    against the type the answer actually DELIVERS, regardless of which renderer
-    produced it -- so an entry-point path (embedded-origin, conjunction, chain,
-    ...) can never bypass the head/locative compatibility check that protects
-    the others. On a mismatch, the answer is replaced with IDK.
+    Validates the question's asked head type, when it names a known head noun
+    (and any locative predicate), against the type the answer actually DELIVERS,
+    regardless of which renderer produced it -- so an entry-point path (embedded-origin,
+    conjunction, chain, ...) can never bypass the head/locative compatibility
+    check that protects the others. On a mismatch, the answer is replaced with IDK.
 
     Exempt (by EXPLICIT answer kind, not by ``relation is None``): answers that
     already say "I don't know" (confidence 0, no path); and pure single-entity

@@ -221,7 +221,7 @@ def test_shortest_path_unknown_entity_raises():
         kg.shortest_path("Z", "A")
 
 
-# --- bundled graph connectivity (blocker 4: graph really IS connected) -------
+# --- bundled graph connectivity ----------------------------------------------
 
 
 def _connected_components(kg: KnowledgeGraph) -> list[set[str]]:

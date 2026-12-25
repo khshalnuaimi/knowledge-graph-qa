@@ -38,7 +38,7 @@ def test_save_subgraph_succeeds_when_writable(tmp_path: Path):
 
 @pytest.mark.skipif(not _HAS_VIZ, reason="viz extra (matplotlib/networkx) absent")
 def test_save_subgraph_degrades_gracefully_on_oserror(monkeypatch, tmp_path: Path):
-    # SHOULD-FIX 2: a matplotlib runtime OSError (e.g. read-only cache/font dir)
+    # A matplotlib runtime OSError (e.g. read-only cache/font dir)
     # during the optional figure step must NOT crash -- save_subgraph returns
     # False so the demo's textual output is preserved.
     import matplotlib.figure
@@ -55,7 +55,7 @@ def test_save_subgraph_degrades_gracefully_on_oserror(monkeypatch, tmp_path: Pat
 def test_save_subgraph_degrades_gracefully_on_import_time_oserror(
     monkeypatch, tmp_path: Path
 ):
-    # BLOCKER 2: matplotlib's IMPORT can raise OSError (read-only cache dir).
+    # Matplotlib's IMPORT can raise OSError (read-only cache dir).
     # save_subgraph must catch it at the import block -> False, never raise,
     # so the demo's textual output exits cleanly even when the figure can't load.
     import builtins

@@ -160,7 +160,7 @@ _BASE_TRIPLES: list[tuple[str, str, str]] = [
     ("Marie Curie", "field", "Physics"),
     ("Marie Curie", "known_for", "Radioactivity"),
     ("Marie Curie", "nationality", "Poland"),
-    # Newton (1643-1727) predates the 1707 union, so his nationality is England.
+    # Newton was born before the 1707 union, so his nationality is England.
     ("Isaac Newton", "field", "Physics"),
     ("Isaac Newton", "known_for", "Laws of Motion"),
     ("Isaac Newton", "nationality", "England"),
